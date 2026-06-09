@@ -50,7 +50,7 @@ Wrap your production views in `DeviceView` so screenshots stay in sync with your
 ```
 
 2. (Optional) Download Apple device frames.
-
+Inside this package run:
 ```bash
 swift run Project7IIIScreenshotsCLI download-bezel-image
 ```
