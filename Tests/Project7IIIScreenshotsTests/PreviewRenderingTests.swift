@@ -24,8 +24,8 @@ import XCTest
         }
 
         @MainActor
-        func testPreviewKeepsUIScreenWidthDrivenHeaderVisibleAcrossLandscapeWidth() throws {
-            let image = try renderedPreviewImage(of: PreviewUIScreenWidthScreenshot.preview())
+        func testPreviewKeepsUIScreenWidthDrivenHeaderVisibleAcrossLandscapeWidth() async throws {
+            let image = try await renderedPreviewImage(of: PreviewUIScreenWidthScreenshot.preview())
 
             let blueCoverage = image.fractionOfPixels(
                 matching: { rgba in
@@ -42,8 +42,8 @@ import XCTest
         }
 
         @MainActor
-        func testPreviewKeepsLandscapeFooterVisibleAtBottom() throws {
-            let image = try renderedPreviewImage(of: PreviewLandscapeFooterScreenshot.preview())
+        func testPreviewKeepsLandscapeFooterVisibleAtBottom() async throws {
+            let image = try await renderedPreviewImage(of: PreviewLandscapeFooterScreenshot.preview())
 
             let redCoverage = image.fractionOfPixels(
                 matching: { rgba in
@@ -60,8 +60,8 @@ import XCTest
         }
 
         @MainActor
-        func testPreviewUsesScreenshotDeviceIdiomInsteadOfOuterPreviewDevice() throws {
-            let image = try renderedPreviewImage(of: PreviewIdiomScreenshot.preview())
+        func testPreviewUsesScreenshotDeviceIdiomInsteadOfOuterPreviewDevice() async throws {
+            let image = try await renderedPreviewImage(of: PreviewIdiomScreenshot.preview())
 
             let redCoverage = image.fractionOfPixels(
                 matching: { rgba in
@@ -78,8 +78,8 @@ import XCTest
         }
 
         @MainActor
-        private func renderedPreviewImage<Content: View>(of view: Content) throws -> UIImage {
-            let data = try PNGDataConverter().convert(view)
+        private func renderedPreviewImage<Content: View>(of view: Content) async throws -> UIImage {
+            let data = try await PNGDataConverter().convert(view)
             return try XCTUnwrap(UIImage(data: data))
         }
     }

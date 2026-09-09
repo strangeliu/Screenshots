@@ -7,8 +7,53 @@
 
 import Foundation
 
-/// Extension that provides export functionality for App Store screenshots.
-extension AppScreenshot {
+/// Concrete export API. Every member is explicitly `public` — unmarked members
+/// of a package target become `package`, which Xcode test bundles cannot see.
+public enum AppScreenshotRenderer: Sendable {
+    /// Exports screenshots for the given `AppScreenshot` type.
+    @MainActor
+    public static func export<Content: AppScreenshot>(
+        _ content: Content.Type,
+        resourceBaseURL: URL? = nil,
+        imageFormat: AppScreenshotImageFormat = .png,
+        captureDelay: TimeInterval = 1.5
+    ) async throws -> [AppScreenshotOutput] {
+        var outputs: [AppScreenshotOutput] = []
+        for environment in content.configuration.environments() {
+            let renderingStrategy: RenderingStrategy
+            if let resourceBaseURL {
+                let imageData = try loadImageData(
+                    device: environment.device,
+                    resourceBaseURL: resourceBaseURL
+                )
+                renderingStrategy = .appleResource(imageData: imageData)
+            } else {
+                renderingStrategy = .virtual
+            }
+
+            let view = content.screenshotView(environment: environment)
+                .environment(\.renderingStrategy, renderingStrategy)
+
+            for index in 0..<environment.tileCount {
+                let rect = environment.rect(for: index)
+                let imageData = try await PNGDataConverter().convert(
+                    view,
+                    rect: rect,
+                    imageFormat: imageFormat,
+                    captureDelay: captureDelay
+                )
+                outputs.append(
+                    AppScreenshotOutput(
+                        imageData: imageData,
+                        imageFormat: imageFormat,
+                        environment: environment,
+                        count: index
+                    )
+                )
+            }
+        }
+        return outputs
+    }
 
     private static func loadImageData(
         device: AppScreenshotDevice,
@@ -37,61 +82,21 @@ extension AppScreenshot {
             throw error
         }
     }
+}
 
-    /// Exports screenshots based on the configured environments.
-    ///
-    /// This method generates screenshot images for all the device types, orientations,
-    /// and locales specified in the configuration. The screenshots are rendered based
-    /// on the content provided in the `body` method.
-    ///
-    /// - Parameter resourceBaseURL: Optional URL to the directory containing device bezel resources.
-    ///   If provided, the screenshots will use Apple's official device frames.
-    ///   If nil, virtual device frames will be used.
-    ///
-    /// - Parameter imageFormat: The image format to render.
-    /// - Returns: An array of AppScreenshotOutput objects containing the image data and metadata for each screenshot.
-    /// - Throws: Errors that might occur during the rendering or image conversion process.
+public extension AppScreenshot {
     @MainActor
-    package static func export(
+    public static func export(
         resourceBaseURL: URL? = nil,
         imageFormat: AppScreenshotImageFormat = .png,
         captureDelay: TimeInterval = 1.5
-    ) throws -> [AppScreenshotOutput] {
-        return try configuration.environments().map { environment in
-            let renderingStrategy: RenderingStrategy
-            if let resourceBaseURL {
-                let imageData = try loadImageData(
-                    device: environment.device,
-                    resourceBaseURL: resourceBaseURL
-                )
-                renderingStrategy = .appleResource(imageData: imageData)
-            } else {
-                renderingStrategy = .virtual
-            }
-
-            // Create an image renderer with the content
-            let content = screenshotView(environment: environment)
-                .environment(\.renderingStrategy, renderingStrategy)
-
-            let outputs: [AppScreenshotOutput] = try Array(0..<environment.tileCount)
-                .compactMap { index in
-                    let rect = environment.rect(for: index)
-                    // Convert the view to image data
-                    let imageData = try PNGDataConverter().convert(
-                        content,
-                        rect: rect,
-                        imageFormat: imageFormat,
-                        captureDelay: captureDelay
-                    )
-                    return AppScreenshotOutput(
-                        imageData: imageData,
-                        imageFormat: imageFormat,
-                        environment: environment,
-                        count: index
-                    )
-                }
-            return outputs
-        }.flatMap { $0 }
+    ) async throws -> [AppScreenshotOutput] {
+        try await AppScreenshotRenderer.export(
+            Self.self,
+            resourceBaseURL: resourceBaseURL,
+            imageFormat: imageFormat,
+            captureDelay: captureDelay
+        )
     }
 }
 

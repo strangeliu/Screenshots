@@ -36,7 +36,8 @@ let package = Package(
         .target(
             name: "Project7IIIScreenshotTestTools",
             dependencies: [
-                "Project7IIIScreenshots"
+                "Project7IIIScreenshots",
+                "Project7IIIScreenshotCore",
             ],
             resources: [
                 .process("Resources")

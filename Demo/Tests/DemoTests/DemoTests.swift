@@ -11,6 +11,6 @@ import Testing
         option: .file(outputURL: outputDirectoryURL, imageFormat: .jpeg(compressionQuality: 0.6))
     )
 
-    try exporter.export(READMEDemo.self)
-    try exporter.export(LocaleDemo.self)
+    try await exporter.export(READMEDemo.self)
+    try await exporter.export(LocaleDemo.self)
 }

@@ -12,9 +12,9 @@ struct PNGDataConverter {
         scale: CGFloat = 1,
         imageFormat: AppScreenshotImageFormat = .png,
         captureDelay: TimeInterval = 1.5
-    ) throws -> Data {
+    ) async throws -> Data {
         #if canImport(UIKit)
-            return try convertUIKit(
+            return try await convertUIKit(
                 content,
                 rect: rect,
                 scale: scale,
@@ -30,6 +30,17 @@ struct PNGDataConverter {
             )
         #endif
     }
+
+    /// Yields MainActor so SwiftUI `.task`, Nuke `@MainActor` completions, and
+    /// other queued jobs can run. Nested `RunLoop.run(until:)` does not.
+    private func settle(for captureDelay: TimeInterval) async throws {
+        let settleInterval: TimeInterval = 0.1
+        let settleCount = max(1, Int(captureDelay / settleInterval))
+        for _ in 0..<settleCount {
+            try await Task.sleep(for: .seconds(settleInterval))
+        }
+        try await Task.sleep(for: .milliseconds(500))
+    }
 }
 
 #if canImport(UIKit)
@@ -40,7 +51,7 @@ struct PNGDataConverter {
             scale: CGFloat,
             imageFormat: AppScreenshotImageFormat,
             captureDelay: TimeInterval
-        ) throws -> Data {
+        ) async throws -> Data {
             let controller = UIHostingController(rootView: content)
             if #available(iOS 16.4, *) {
                 controller.safeAreaRegions = []
@@ -92,15 +103,10 @@ struct PNGDataConverter {
 
                 view.transform = CGAffineTransform(scaleX: fitScale, y: fitScale)
 
-                let settleInterval: TimeInterval = 0.1
-                let settleCount = max(1, Int(captureDelay / settleInterval))
-                for _ in 0..<settleCount {
-                    RunLoop.main.run(until: Date().addingTimeInterval(settleInterval))
-                }
+                try await settle(for: captureDelay)
 
                 view.setNeedsLayout()
                 view.layoutIfNeeded()
-                RunLoop.main.run(until: Date().addingTimeInterval(0.5))
 
                 let rendererFormat = UIGraphicsImageRendererFormat()
                 rendererFormat.scale = screenScale
@@ -146,15 +152,10 @@ struct PNGDataConverter {
             print("[Project7IIIScreenshots] Rendering — layer.render fallback (no window scene)")
             view.transform = CGAffineTransform(scaleX: fitScale, y: fitScale)
 
-            let settleInterval: TimeInterval = 0.1
-            let settleCount = max(1, Int(captureDelay / settleInterval))
-            for _ in 0..<settleCount {
-                RunLoop.main.run(until: Date().addingTimeInterval(settleInterval))
-            }
+            try await settle(for: captureDelay)
 
             view.setNeedsLayout()
             view.layoutIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.5))
 
             let rendererFormat = UIGraphicsImageRendererFormat()
             rendererFormat.scale = scale

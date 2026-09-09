@@ -14,30 +14,30 @@ import XCTest
 class AppScreenshotKitTestToolsTests: XCTestCase {
 
     @MainActor
-    func testExportAttachments() throws {
+    func testExportAttachments() async throws {
         let exporter = AppScreenshotExporter(option: .attachment(testCase: self))
-        try exporter.export(TestScreenshot.self)
+        try await exporter.export(TestScreenshot.self)
     }
 
     @MainActor
-    func testExportPNGFiles() throws {
+    func testExportPNGFiles() async throws {
         let outputURL = FileManager.default.temporaryDirectory.appending(path: "ScreenshotOutput")
         let exporter = AppScreenshotExporter(option: .file(outputURL: outputURL))
-        try exporter.export(TestScreenshot.self)
+        try await exporter.export(TestScreenshot.self)
 
         let contents = try XCTUnwrap(FileManager.default.subpaths(atPath: outputURL.path()))
         XCTAssertTrue(contents.contains(where: { $0.hasSuffix("TestScreenshot.png") }))
     }
 
     @MainActor
-    func testExportJPEGFilesWithHighQuality() throws {
+    func testExportJPEGFilesWithHighQuality() async throws {
         let outputURL = FileManager.default.temporaryDirectory.appending(
             path: "ScreenshotOutput_JPEG_High"
         )
         let exporter = AppScreenshotExporter(
             option: .file(outputURL: outputURL, imageFormat: .jpeg(compressionQuality: 1.0))
         )
-        try exporter.export(TestScreenshot.self)
+        try await exporter.export(TestScreenshot.self)
 
         let contents = try XCTUnwrap(FileManager.default.subpaths(atPath: outputURL.path()))
         XCTAssertTrue(
@@ -47,14 +47,14 @@ class AppScreenshotKitTestToolsTests: XCTestCase {
     }
 
     @MainActor
-    func testExportJPEGFilesWithMediumQuality() throws {
+    func testExportJPEGFilesWithMediumQuality() async throws {
         let outputURL = FileManager.default.temporaryDirectory.appending(
             path: "ScreenshotOutput_JPEG_Medium"
         )
         let exporter = AppScreenshotExporter(
             option: .file(outputURL: outputURL, imageFormat: .jpeg(compressionQuality: 0.5))
         )
-        try exporter.export(TestScreenshot.self)
+        try await exporter.export(TestScreenshot.self)
 
         let contents = try XCTUnwrap(FileManager.default.subpaths(atPath: outputURL.path()))
         XCTAssertTrue(
@@ -64,14 +64,14 @@ class AppScreenshotKitTestToolsTests: XCTestCase {
     }
 
     @MainActor
-    func testExportJPEGFilesWithLowQuality() throws {
+    func testExportJPEGFilesWithLowQuality() async throws {
         let outputURL = FileManager.default.temporaryDirectory.appending(
             path: "ScreenshotOutput_JPEG_Low"
         )
         let exporter = AppScreenshotExporter(
             option: .file(outputURL: outputURL, imageFormat: .jpeg(compressionQuality: 0.1))
         )
-        try exporter.export(TestScreenshot.self)
+        try await exporter.export(TestScreenshot.self)
 
         let contents = try XCTUnwrap(FileManager.default.subpaths(atPath: outputURL.path()))
         XCTAssertTrue(
@@ -101,11 +101,11 @@ class AppScreenshotKitTestToolsTests: XCTestCase {
     }
 
     @MainActor
-    func testExportJPEGAttachments() throws {
+    func testExportJPEGAttachments() async throws {
         let exporter = AppScreenshotExporter(
             option: .attachment(testCase: self, imageFormat: .jpeg(compressionQuality: 0.8))
         )
-        let outputs = try exporter.export(TestScreenshot.self)
+        let outputs = try await exporter.export(TestScreenshot.self)
 
         for output in outputs {
             XCTAssertEqual(

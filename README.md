@@ -119,10 +119,10 @@ import Foundation
 import Testing
 
 @Test @MainActor
-func exportScreenshots() throws {
+func exportScreenshots() async throws {
     let output = URL(fileURLWithPath: "/path/to/Screenshots")
     let exporter = AppScreenshotExporter(option: .file(outputURL: output))
-    try exporter.export(LocaleDemo.self)
+    try await exporter.export(LocaleDemo.self)
 }
 ```
 
@@ -255,20 +255,20 @@ import Testing
 @testable import MyApp_Screenshots
 
 @Test @MainActor
-func exportScreenshots() throws {
+func exportScreenshots() async throws {
     let output = URL(fileURLWithPath: "/path/to/App Store Metadata/Screenshots")
     let exporter = AppScreenshotExporter(option: .file(outputURL: output))
 
-    try exporter.export(Phone01MainScreen.self)
-    try exporter.export(Phone02Features.self)
-    try exporter.export(Phone03Settings.self)
+    try await exporter.export(Phone01MainScreen.self)
+    try await exporter.export(Phone02Features.self)
+    try await exporter.export(Phone03Settings.self)
 }
 ```
 
 If a specific screenshot needs more time to render (complex views, async loading):
 
 ```swift
-try exporter.export(Phone08Stats.self, captureDelay: 3.0)
+try await exporter.export(Phone08Stats.self, captureDelay: 3.0)
 ```
 
 ### Step 4: Run the Export
@@ -310,26 +310,11 @@ Screenshots/
 
 ### Async Views & Screenshot Export
 
-SwiftUI views that load data asynchronously (`Task {}` in `.onAppear`, async chart computation, map polyline data, etc.) often do not fully settle before `drawHierarchy` captures the screenshot — even with long `captureDelay` values. The RunLoop gives async work time to run, but SwiftUI's rendering pipeline may not commit the final visual state in time.
+`export` is async and `captureDelay` uses `Task.sleep`, which yields the main actor so SwiftUI `.task`, Nuke completions, and other queued work can run.
 
-Increasing `captureDelay` sometimes helps (e.g. `try exporter.export(Phone08Stats.self, captureDelay: 6)`), but for views with heavy async loading — map tiles, chart binning, route polylines — it is often not enough.
+Nested `RunLoop.run(until:)` (the previous wait) does **not** yield MainActor: the export call is already on the main actor, so image/load completions stay queued until export returns. That is why the first capture could stay on placeholders even after a long delay.
 
-**Reliable workaround:** For views shown in screenshots, precompute data synchronously in `.onAppear` when in screenshot mode. Use a flag (e.g. `DownwindManager.forcePremiumForScreenshots`) to gate the synchronous path so normal app usage stays async. This applies to:
-
-- Chart data (speed distribution bins, heart rate samples)
-- Map polyline data
-- Round/fastest-distance calculations
-- Any `@State` that would normally be populated by an async `Task`
-
-```swift
-// In your view's .onAppear:
-if downwindManager.forcePremiumForScreenshots {
-    rounds = Self.createRounds(from: statisticsData.locationData)  // sync
-    heartRateSpeedData = Self.createSpeedData(from: statisticsData.locationData)  // sync
-} else {
-    // Normal async path for production
-}
-```
+If a view still needs data that takes longer than `captureDelay`, prefetch it before calling `export`, or raise `captureDelay`.
 
 ## Customization
 

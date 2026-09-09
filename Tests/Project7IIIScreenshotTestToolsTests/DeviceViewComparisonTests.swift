@@ -31,14 +31,14 @@ class DeviceViewComparisonTests: XCTestCase {
     /// device size, the rendered image would be a different size.
     /// iPhone 16 Pro Max (.iPhone69Inch() default): 1320 x 2868 pixels
     @MainActor
-    func testUIScreenBoundsReturnsDeviceSize() throws {
+    func testUIScreenBoundsReturnsDeviceSize() async throws {
         let outputURL = FileManager.default.temporaryDirectory.appending(
             path: "UIScreenAutoTest"
         )
         try FileManager.default.createDirectory(at: outputURL, withIntermediateDirectories: true)
 
         let exporter = AppScreenshotExporter(option: .file(outputURL: outputURL))
-        let outputs = try exporter.export(UIScreenDeviceViewScreenshot.self)
+        let outputs = try await exporter.export(UIScreenDeviceViewScreenshot.self)
 
         // Exported screenshot is at 1x scale with pixel dimensions.
         // iPhone 16 Pro Max (.iPhone69Inch()): 1320 x 2868 pixels
@@ -74,14 +74,14 @@ class DeviceViewComparisonTests: XCTestCase {
     /// Exports a DeviceView with a large navigation title.
     /// The exported image should show the title with proper left padding.
     @MainActor
-    func testNavigationTitleExport() throws {
+    func testNavigationTitleExport() async throws {
         let outputURL = FileManager.default.temporaryDirectory.appending(
             path: "NavTitleTest"
         )
         try FileManager.default.createDirectory(at: outputURL, withIntermediateDirectories: true)
 
         let exporter = AppScreenshotExporter(option: .file(outputURL: outputURL))
-        let outputs = try exporter.export(NavigationTitleDeviceViewScreenshot.self)
+        let outputs = try await exporter.export(NavigationTitleDeviceViewScreenshot.self)
 
         XCTAssertFalse(outputs.isEmpty, "Should produce at least one output")
         for output in outputs {
@@ -101,14 +101,14 @@ class DeviceViewComparisonTests: XCTestCase {
     /// Exports a DeviceView with status bar. Check the output to verify
     /// the status bar is at the top of the device screen.
     @MainActor
-    func testStatusBarExport() throws {
+    func testStatusBarExport() async throws {
         let outputURL = FileManager.default.temporaryDirectory.appending(
             path: "StatusBarTest"
         )
         try FileManager.default.createDirectory(at: outputURL, withIntermediateDirectories: true)
 
         let exporter = AppScreenshotExporter(option: .file(outputURL: outputURL))
-        let outputs = try exporter.export(StatusBarDeviceViewScreenshot.self)
+        let outputs = try await exporter.export(StatusBarDeviceViewScreenshot.self)
 
         XCTAssertFalse(outputs.isEmpty)
         for output in outputs {
@@ -214,11 +214,11 @@ extension DeviceViewComparisonTests {
     /// Fully automated locale test. Exports with ja_JP and en_US locales,
     /// then verifies the rendered images differ (different text = different pixels).
     @MainActor
-    func testLocaleIsAppliedToContent() throws {
+    func testLocaleIsAppliedToContent() async throws {
         let exporter = AppScreenshotExporter(
             option: .file(outputURL: FileManager.default.temporaryDirectory.appending(path: "LocaleAutoTest"))
         )
-        let outputs = try exporter.export(LocaleTestScreenshot.self)
+        let outputs = try await exporter.export(LocaleTestScreenshot.self)
 
         // Verify we got one output per locale
         XCTAssertEqual(outputs.count, 2, "Should produce 2 screenshots (ja_JP and en_US)")
@@ -286,16 +286,16 @@ extension DeviceViewComparisonTests {
     /// inside DeviceView. If LazyVGrid is missing items (due to scaleEffect/layout issues),
     /// the images will differ and the test fails.
     @MainActor
-    func testLazyVGridRendersAllItems() throws {
+    func testLazyVGridRendersAllItems() async throws {
         let outputURL = FileManager.default.temporaryDirectory.appending(path: "LazyGridTest")
         try FileManager.default.createDirectory(at: outputURL, withIntermediateDirectories: true)
 
         let exporter = AppScreenshotExporter(option: .file(outputURL: outputURL))
 
         // Render with LazyVGrid
-        let lazyOutputs = try exporter.export(LazyVGridTestScreenshot.self)
+        let lazyOutputs = try await exporter.export(LazyVGridTestScreenshot.self)
         // Render with regular Grid (non-lazy, renders all items)
-        let eagerOutputs = try exporter.export(RegularGridTestScreenshot.self)
+        let eagerOutputs = try await exporter.export(RegularGridTestScreenshot.self)
 
         XCTAssertFalse(lazyOutputs.isEmpty)
         XCTAssertFalse(eagerOutputs.isEmpty)
@@ -319,14 +319,14 @@ extension DeviceViewComparisonTests {
     /// 100 items in 25 rows × 4 cols — far exceeds screen height.
     /// Compares LazyVGrid vs regular Grid to detect missing items.
     @MainActor
-    func testLazyVGridOverflowItems() throws {
+    func testLazyVGridOverflowItems() async throws {
         let outputURL = FileManager.default.temporaryDirectory.appending(path: "LazyGridOverflow")
         try FileManager.default.createDirectory(at: outputURL, withIntermediateDirectories: true)
 
         let exporter = AppScreenshotExporter(option: .file(outputURL: outputURL))
 
-        let lazyOutputs = try exporter.export(LazyVGridOverflowTestScreenshot.self)
-        let eagerOutputs = try exporter.export(RegularGridOverflowTestScreenshot.self)
+        let lazyOutputs = try await exporter.export(LazyVGridOverflowTestScreenshot.self)
+        let eagerOutputs = try await exporter.export(RegularGridOverflowTestScreenshot.self)
 
         guard let lazyImage = lazyOutputs.first,
               let eagerImage = eagerOutputs.first

@@ -1,5 +1,5 @@
-import Project7IIIScreenshots
 import Foundation
+import Project7IIIScreenshots
 import SwiftUI
 
 #if canImport(XCTest)
@@ -53,9 +53,10 @@ public class AppScreenshotExporter {
     @MainActor public func export<Content: AppScreenshot>(
         _ content: Content.Type = Content.self,
         captureDelay: TimeInterval? = nil
-    ) throws -> [AppScreenshotOutput] {
+    ) async throws -> [AppScreenshotOutput] {
         let delay = captureDelay ?? self.captureDelay
-        let outputs = try Content.export(
+        let outputs = try await exportAppScreenshot(
+            Content.self,
             resourceBaseURL: appleDesignResourceBezelURL,
             imageFormat: option.imageFormat,
             captureDelay: delay
@@ -107,7 +108,7 @@ public class AppScreenshotExporter {
                         name: fileName,
                         payload: output.imageData
                     )
-                    attachment.lifetime = .keepAlways
+                    attachment.lifetime = XCTAttachment.Lifetime.keepAlways
                     testCase.add(attachment)
             #endif
             }
