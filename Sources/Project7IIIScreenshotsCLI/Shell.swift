@@ -51,7 +51,7 @@ struct Shell: ShellProtocol {
         var input: String? {
             switch self {
             case .unzip, .detachDmg: nil
-            case .attachDmg: "yes"
+            case .attachDmg: "Y\n"
             }
         }
     }

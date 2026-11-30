@@ -27,7 +27,9 @@ struct DMGHandler: DMGHandlerProtocol {
     }
 
     func mount(dmgURL: URL, handler: (([URL]) throws -> Void)) throws {
-        // mount the DMG
+        if !fileManager.fileExists(atPath: mountPointURL.path) {
+            try fileManager.createDirectory(at: mountPointURL, withIntermediateDirectories: true)
+        }
         try shell.run(.attachDmg(dmgURL: dmgURL, mountPointURL: mountPointURL))
         defer {
             // unmount the DMG
