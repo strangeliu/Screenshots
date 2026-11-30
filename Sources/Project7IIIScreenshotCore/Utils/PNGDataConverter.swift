@@ -116,14 +116,16 @@ struct PNGDataConverter {
                 let capturedData: Data
                 switch imageFormat {
                 case .png:
-                    capturedData = renderer.pngData { ctx in
-                        renderWindow.drawHierarchy(in: renderWindow.bounds, afterScreenUpdates: true)
+                    capturedData = renderer.pngData { _ in
+                        // `afterScreenUpdates: true` waits until the layer is idle.
+                        // TimelineView and symbol effects never go idle, so the test spins.
+                        renderWindow.drawHierarchy(in: renderWindow.bounds, afterScreenUpdates: false)
                     }
                 case .jpeg:
                     capturedData = renderer.jpegData(
                         withCompressionQuality: imageFormat.clampedCompressionQuality
-                    ) { ctx in
-                        renderWindow.drawHierarchy(in: renderWindow.bounds, afterScreenUpdates: true)
+                    ) { _ in
+                        renderWindow.drawHierarchy(in: renderWindow.bounds, afterScreenUpdates: false)
                     }
                 }
 
