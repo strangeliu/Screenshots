@@ -8,6 +8,9 @@
 import Foundation
 
 public enum DeviceModel: String, Sendable {
+    case iPhoneDuoInner = "iPhone Duo Inner"
+    case iPhoneDuoOuter = "iPhone Duo Outer"
+    case iPhoneDuoOuterOpen = "iPhone Duo Outer Open"
     case iPhone18ProMax = "iPhone 18 Pro Max"
     case iPhone18Pro = "iPhone 18 Pro"
     case iPhone17ProMax = "iPhone 17 Pro Max"
@@ -44,6 +47,9 @@ public enum DeviceModel: String, Sendable {
     // https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications
     public var displayInch: String {
         switch self {
+        case .iPhoneDuoInner: "Duo_inner"
+        case .iPhoneDuoOuter: "Duo_outer"
+        case .iPhoneDuoOuterOpen: "Duo_outer_open"
         case .iPhone18ProMax, .iPhoneAir, .iPhone17ProMax, .iPhone16ProMax,
             .iPhone16Plus, .iPhone15ProMax, .iPhone15Plus, .iPhone14ProMax:
             "6_9"
@@ -54,6 +60,16 @@ public enum DeviceModel: String, Sendable {
         case .iPadAir13M2, .iPadPro13M4: "13"
         case .iPadAir11M2, .iPadPro11M4: "11"
         case .iPad, .iPadMini: "9_7"
+        }
+    }
+
+    /// Directory name under a locale in the exported screenshot tree.
+    public var screenshotDirectoryName: String {
+        switch self {
+        case .iPhoneDuoInner: "iPhone_Duo_inner"
+        case .iPhoneDuoOuter: "iPhone_Duo_outer"
+        case .iPhoneDuoOuterOpen: "iPhone_Duo_outer_open"
+        default: "\(category.rawValue)_\(displayInch)_inch"
         }
     }
 }

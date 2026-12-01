@@ -73,7 +73,7 @@ public class AppScreenshotExporter {
                 } else {
                     var defaultFileName = [
                         environment.locale.identifier,
-                        "\(environment.device.model.category.rawValue)_\(environment.device.model.displayInch)_inch",
+                        environment.device.model.screenshotDirectoryName,
                         String(describing: Content.self),
                     ].joined(separator: "/")
 

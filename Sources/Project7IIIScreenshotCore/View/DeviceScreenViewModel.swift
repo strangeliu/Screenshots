@@ -25,6 +25,18 @@ extension AppScreenshotDevice: DeviceScreenViewModel {
 
     var screenSize: CGSize {
         switch model {
+        case .iPhoneDuoInner:
+            return switch orientation {
+            case .portrait: CGSize(width: 669, height: 951)
+            case .landscape: CGSize(width: 951, height: 669)
+            }
+        case .iPhoneDuoOuter:
+            return switch orientation {
+            case .portrait: CGSize(width: 466, height: 678)
+            case .landscape: CGSize(width: 678, height: 466)
+            }
+        case .iPhoneDuoOuterOpen:
+            return CGSize(width: 466, height: 678)
         case .iPhone18ProMax, .iPhone17ProMax, .iPhone16ProMax:
             return switch orientation {
             case .portrait: CGSize(width: 440, height: 956)
@@ -89,6 +101,8 @@ extension AppScreenshotDevice: DeviceScreenViewModel {
     }
     var safeAreaInsets: EdgeInsets {
         switch model {
+        case .iPhoneDuoInner, .iPhoneDuoOuter, .iPhoneDuoOuterOpen:
+            return EdgeInsets()
         case .iPhone18Pro, .iPhone18ProMax:
             return switch orientation {
             case .portrait: EdgeInsets(top: 62, leading: 0, bottom: 34, trailing: 0)
@@ -124,6 +138,14 @@ extension AppScreenshotDevice: DeviceScreenViewModel {
     }
 
     var horizontalSizeClass: UserInterfaceSizeClass {
+        switch model {
+        case .iPhoneDuoInner:
+            return .regular
+        case .iPhoneDuoOuter, .iPhoneDuoOuterOpen:
+            return .compact
+        default:
+            break
+        }
         switch model.category {
         case .iPad:
             // iPadは常にregular
@@ -146,6 +168,14 @@ extension AppScreenshotDevice: DeviceScreenViewModel {
     }
 
     var verticalSizeClass: UserInterfaceSizeClass {
+        switch model {
+        case .iPhoneDuoInner:
+            return .regular
+        case .iPhoneDuoOuter, .iPhoneDuoOuterOpen:
+            return orientation == .portrait ? .regular : .compact
+        default:
+            break
+        }
         switch model.category {
         case .iPad:
             // iPadは常にregular

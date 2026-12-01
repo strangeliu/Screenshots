@@ -82,6 +82,8 @@ extension AppScreenshotDevice: DeviceAppearanceViewModel {
         case .starlight: Color(red: 0xFA / 255, green: 0xF6 / 255, blue: 0xF2 / 255)
         // Using Starlight color as fallback
         case .stardust: Color(red: 0xFA / 255, green: 0xF6 / 255, blue: 0xF2 / 255)
+        case .nightSky: Color(red: 28 / 255, green: 36 / 255, blue: 56 / 255)
+        case .starWhite: Color(red: 0xFA / 255, green: 0xF6 / 255, blue: 0xF2 / 255)
         }
     }
 
@@ -94,6 +96,8 @@ extension AppScreenshotDevice: DeviceAppearanceViewModel {
             .iPhone17, .iPhone17Pro, .iPhone17ProMax, .iPhoneAir,
             .iPhone14ProMax, .iPhone14Plus, .iPhone14Pro, .iPhone14:
             10
+        case .iPhoneDuoInner: 14
+        case .iPhoneDuoOuter, .iPhoneDuoOuterOpen: 8
         case .iPadAir13M2, .iPadPro13M4: 44
         case .iPadMini, .iPad: 60
         case .iPadAir11M2, .iPadPro11M4: 54
@@ -106,6 +110,10 @@ extension AppScreenshotDevice: DeviceAppearanceViewModel {
             .iPhone16, .iPhone16Plus, .iPhone16Pro, .iPhone16ProMax,
             .iPhone17, .iPhone17Pro, .iPhone17ProMax, .iPhoneAir,
             .iPhone14ProMax, .iPhone14Plus, .iPhone14Pro, .iPhone14:
+            return 6
+        case .iPhoneDuoInner:
+            return 8
+        case .iPhoneDuoOuter, .iPhoneDuoOuterOpen:
             return 6
         case .iPadMini, .iPadAir11M2, .iPadAir13M2, .iPadPro11M4, .iPadPro13M4, .iPad:
             return 8
@@ -136,6 +144,8 @@ extension AppScreenshotDevice: DeviceAppearanceViewModel {
             55
         case .iPhone18ProMax, .iPhone18Pro, .iPhone17Pro, .iPhone16Pro: 62
         case .iPhone17, .iPhone16, .iPhone15, .iPhone15Pro, .iPhone14Pro, .iPhone14: 47.33
+        case .iPhoneDuoInner: 56
+        case .iPhoneDuoOuter, .iPhoneDuoOuterOpen: 26.0 / 3
         case .iPadPro11M4, .iPadPro13M4: 30
         case .iPadAir11M2, .iPadAir13M2: 18
         case .iPadMini: 21.5
