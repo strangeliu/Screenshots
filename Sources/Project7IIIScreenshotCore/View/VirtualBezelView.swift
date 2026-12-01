@@ -10,6 +10,7 @@ import SwiftUI
 struct VirtualBezelView<Content: View>: View {
     let content: Content
     @Environment(\.deviceModel) var model: DeviceViewModel
+    @Environment(\.bezelIslandShown) var bezelIslandShown
 
     init(@ViewBuilder content: () -> Content) {
         self.content = content()
@@ -32,7 +33,7 @@ struct VirtualBezelView<Content: View>: View {
                     .foregroundStyle(.black)
                     .frame(width: model.screenSize.width, height: model.screenSize.height)
                     .overlay {
-                        if let dynamicIsland = model.dynamicIdsand {
+                        if bezelIslandShown, let dynamicIsland = model.dynamicIdsand {
                             VStack {
                                 RoundedRectangle(
                                     cornerRadius: dynamicIsland.radius

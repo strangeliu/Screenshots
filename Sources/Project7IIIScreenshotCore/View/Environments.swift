@@ -27,6 +27,12 @@ struct StatusBarShownEnvironmentKey: EnvironmentKey {
     static let defaultValue: Bool = false
 }
 
+/// An environment key for the virtual bezel's dynamic-island pill.
+/// Captured screen images already include the system island, so composition turns this off.
+struct BezelIslandShownEnvironmentKey: EnvironmentKey {
+    static let defaultValue: Bool = true
+}
+
 /// An environment key for storing the current AppScreenshotEnvironment.
 struct AppScreenshotEnvironmentEnvironmentKey: EnvironmentKey {
     static let defaultValue: AppScreenshotEnvironment = AppScreenshotEnvironment(
@@ -59,6 +65,12 @@ extension EnvironmentValues {
     var statusBarShown: Bool {
         get { self[StatusBarShownEnvironmentKey.self] }
         set { self[StatusBarShownEnvironmentKey.self] = newValue }
+    }
+
+    /// Whether the virtual bezel draws its own dynamic island.
+    var bezelIslandShown: Bool {
+        get { self[BezelIslandShownEnvironmentKey.self] }
+        set { self[BezelIslandShownEnvironmentKey.self] = newValue }
     }
 
     /// The current AppScreenshotEnvironment in the environment.

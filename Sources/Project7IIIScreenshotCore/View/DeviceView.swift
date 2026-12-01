@@ -44,6 +44,14 @@ public struct DeviceView<Content: View>: View {
     public func statusBarShown() -> some View {
         self.environment(\.statusBarShown, true)
     }
+
+    /// Draws or hides the virtual bezel's dynamic-island pill.
+    ///
+    /// Leave this on for live content. Turn it off when `content` is a framebuffer
+    /// capture that already includes the system island.
+    public func bezelIslandShown(_ shown: Bool) -> some View {
+        self.environment(\.bezelIslandShown, shown)
+    }
 }
 
 /// Defines the rendering strategy for device bezels.
