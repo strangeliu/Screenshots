@@ -19,12 +19,12 @@ struct BezelImageLoader {
             .allObjects as? [URL] ?? []
         guard
             let imageURL = fileURLs.first(where: { url in
-                imageFileNameCandidates.contains(where: { name in url.path.hasSuffix(name) })
+                imageFileNameCandidates.contains(url.lastPathComponent)
             })
         else {
             throw AppScreenshotKitError(
                 message:
-                    "No image file found: \(imageFileNameCandidates[0]) in \(resourceBaseURL.path())"
+                    "No image file found: \(imageFileNameCandidates[0]) in \(resourceBaseURL.path(percentEncoded: false))"
             )
         }
 

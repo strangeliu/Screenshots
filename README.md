@@ -326,6 +326,24 @@ If a view still needs data that takes longer than `captureDelay`, prefetch it be
 - Create multi-tile walkthroughs.
 - Export to files or attach to XCTest results.
 
+For iPhone 18 Pro and Pro Max, choose from `.black`, `.silver`, `.glacier`, and `.burgundy`.
+This configuration exports a portrait Pro screenshot and a landscape Pro Max screenshot.
+
+```swift
+struct ProductScreenshot: View, AppScreenshot {
+    nonisolated static var configuration: AppScreenshotConfiguration {
+        AppScreenshotConfiguration(
+            .iPhone63Inch(model: .iPhone18Pro(color: .burgundy)),
+            .iPhone69Inch(model: .iPhone18ProMax(color: .glacier, orientation: .landscape), size: .w2868h1320)
+        )
+    }
+
+    var body: some View { DeviceView { DemoAppView() } }
+}
+```
+
+Run `swift run Project7IIIScreenshotsCLI download-bezel-image` again if your cached frames predate these models.
+
 Demo example (full source in `Demo/Sources/Demo/Demo.swift`):
 
 ```swift
@@ -397,6 +415,11 @@ Before using Apple's marketing resources, review the [App Store marketing guidel
 - `Demo/Tests/DemoTests` exports screenshots via `AppScreenshotExporter`.
 
 Run `DemoTests` in Xcode to generate sample outputs under `Demo/Screenshots`.
+
+SwiftUI Materials (`.thinMaterial`, `.ultraThinMaterial`, etc.) are backed by
+`UIVisualEffectView` and require a hosted `UIApplication` to render in exported
+screenshots. `Demo/DemoApp.xcodeproj` contains a minimal host-app test target
+for that path.
 
 ## Requirements
 

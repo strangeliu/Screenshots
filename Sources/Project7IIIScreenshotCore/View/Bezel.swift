@@ -23,30 +23,29 @@ struct Bezel<Content: View>: View {
             .aspectRatio(contentMode: .fit)
             .background {
                 GeometryReader { proxy in
+                    let bezel = model.appldeBezelDefinition
+                    let scale = CGSize(
+                        width: proxy.size.width / model.deviceViewSize.width,
+                        height: proxy.size.height / model.deviceViewSize.height
+                    )
+                    let screenCenter = CGPoint(
+                        x: proxy.size.width * bezel.screenRect.midX / bezel.imageSize.width,
+                        y: proxy.size.height * bezel.screenRect.midY / bezel.imageSize.height
+                    )
                     ZStack {
                         // Fill the screen plane so rounded screen corners never reveal
                         // the outer screenshot background.
                         RoundedRectangle(cornerRadius: model.bezelRadius, style: .continuous)
                             .fill(.black)
                             .frame(width: model.screenSize.width, height: model.screenSize.height)
-                            .scaleEffect(
-                                CGSize(
-                                    width: proxy.size.width / model.deviceViewSize.width,
-                                    height: proxy.size.height / model.deviceViewSize.height
-                                )
-                            )
-                            .position(x: proxy.frame(in: .local).midX, y: proxy.frame(in: .local).midY)
+                            .scaleEffect(scale)
+                            .position(screenCenter)
 
                         ScreenContentView {
                             content
                         }
-                        .scaleEffect(
-                            CGSize(
-                                width: proxy.size.width / model.deviceViewSize.width,
-                                height: proxy.size.height / model.deviceViewSize.height
-                            )
-                        )
-                        .position(x: proxy.frame(in: .local).midX, y: proxy.frame(in: .local).midY)
+                        .scaleEffect(scale)
+                        .position(screenCenter)
 
                         // Fill only where the bezel image has alpha, so antialiased edge
                         // pixels do not reveal the outer screenshot background.

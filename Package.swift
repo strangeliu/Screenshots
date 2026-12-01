@@ -62,6 +62,10 @@ let package = Package(
             dependencies: ["Project7IIIScreenshotTestTools"]
         ),
         .testTarget(
+            name: "Project7IIIScreenshotCoreTests",
+            dependencies: ["Project7IIIScreenshotCore"]
+        ),
+        .testTarget(
             name: "Project7IIIScreenshotsCLITests",
             dependencies: ["Project7IIIScreenshotsCLI"]
         ),
